@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noimageindex,noarchive"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#F9C4D2">
+<title>Our 2026 Yearbook</title><link rel="icon" href="data:,"><meta property="og:title" content="Our 2026 Yearbook"><meta property="og:description" content="You'll need the password.">
+<style>
+@font-face{font-family:Bric;src:url(bric.woff2);font-weight:800;font-display:swap}@font-face{font-family:Inst;src:url(inst.woff2);font-display:swap}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:#F9C4D2;color:#17352A;font-family:Inst,Georgia,serif;font-size:22px;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.ck{height:28px;flex:none;background:conic-gradient(#1C5B3C 25%,#FFF7E8 0 50%,#1C5B3C 0 75%,#FFF7E8 0) 0 0/28px 28px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;width:100%}
+h1{font-family:Bric,Arial,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:.9;margin:0;color:#1C5B3C;font-size:clamp(48px,13vw,150px);text-align:center}
+h1 b{display:block;color:#C8311C;font-size:1.55em}
+form{margin:36px auto 0;width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px}
+label{font-size:26px}
+input{font:600 20px Arial,sans-serif;padding:15px 16px;border:0;border-radius:6px;background:#FFFDF7;color:#17352A;width:100%;letter-spacing:.06em}
+button{font:800 18px Bric,Arial,sans-serif;border:0;border-radius:6px;cursor:pointer;min-height:44px}
+form button{padding:16px;background:#C8311C;color:#FFF7E8;font-size:20px}form button:disabled{opacity:.65}
+:focus-visible{outline:3px solid #17352A;outline-offset:2px}
+#msg{min-height:1.3em;margin:0;color:#A3230F}
+#show{display:none;width:100%;max-width:1500px;flex-direction:column;align-items:center;gap:18px}
+video{width:min(100%,138vh);aspect-ratio:16/9;background:#17352A;border-radius:4px;box-shadow:0 0 0 8px #FFFDF7,0 10px 30px rgba(23,53,42,.3)}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}nav button{background:#FFF7E8;color:#1C5B3C;padding:10px 16px}
+body.on main{padding:20px 18px}#note{margin:0;text-align:center}
+</style></head><body><div class="ck"></div><main>
+<div id="gate"><h1>YEARBOOK<b>2026</b></h1><form id="f"><label for="p">Password, please.</label><input id="p" type="password" autocomplete="current-password" autocapitalize="characters" autocorrect="off" spellcheck="false" required><button id="go">Open the yearbook</button><p id="msg" role="alert"></p></form></div>
+<div id="show"><video id="v" controls playsinline preload="auto"></video><nav id="n" aria-label="Jump to a month"></nav><p id="note"></p></div>
+</main><div class="ck"></div><script src="hls.min.js"></script><script>
+const C={"salt": "2HPi/e3uP1w+vxwFplsv3w==", "iv": "SeJF1mER9WqFLjWB", "it": 1200000, "check": "JTg2PLmgyqCsGkxNPhD5CH28x9Y="},CH=[["Jan", 12.5], ["Feb", 90.8], ["Mar", 204.3], ["Apr", 313.1], ["May", 416.0], ["Jun", 499.2], ["Jul", 563.8], ["Aug", 819.4], ["Sep", 881.7], ["Oct", 1006.4], ["Nov", 1136.6], ["Dec", 1195.1], ["All year", 1454.3]],$=i=>document.getElementById(i),b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function key(pw){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.trim().toUpperCase()),'PBKDF2',false,['deriveBits']);
+ const d=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b(C.salt),iterations:C.it},m,256));
+ const k=await crypto.subtle.importKey('raw',d.slice(16),'AES-GCM',false,['decrypt']);await crypto.subtle.decrypt({name:'AES-GCM',iv:b(C.iv)},k,b(C.check));return d.slice(0,16)}
+function start(k){document.body.classList.add('on');$('gate').style.display='none';$('show').style.display='flex';const v=$('v');
+ if(!window.Hls||!Hls.isSupported()){$('note').textContent='This browser is too old to play it. Try updating your phone, or open the link on a computer.';return}
+ class L extends Hls.DefaultConfig.loader{load(c,cfg,cb){if(/key\.bin/.test(c.url)){const t=performance.now(),s=this.stats;s.loading.start=s.loading.first=s.loading.end=t;s.loaded=s.total=16;s.bwEstimate=0;setTimeout(()=>cb.onSuccess({url:c.url,data:k.slice().buffer,code:200},s,c,null),0);return}super.load(c,cfg,cb)}}
+ const h=new Hls({loader:L,maxBufferLength:40,maxMaxBufferLength:90,backBufferLength:30});window.hls=h;let tries=0;
+ h.on(Hls.Events.ERROR,(e,d)=>{if(!d.fatal)return;if(tries++<4){d.type===Hls.ErrorTypes.MEDIA_ERROR?h.recoverMediaError():h.startLoad();return}$('note').textContent='The video stopped loading. Check the connection and refresh the page.'});
+ h.loadSource('v/index.m3u8');h.attachMedia(v);v.play().catch(()=>{});
+ CH.forEach(([t,s])=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.onclick=()=>{v.currentTime=s+.05;v.play().catch(()=>{})};$('n').append(x)})}
+$('f').onsubmit=async e=>{e.preventDefault();const g=$('go');g.disabled=true;g.textContent='Checking…';$('msg').textContent='';try{const k=await key($('p').value);start(k)}catch(_){$('msg').textContent='That’s not it. Try again.';$('p').select()}g.disabled=false;g.textContent='Open the yearbook'};
+</script></body></html>
